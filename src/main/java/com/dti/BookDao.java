@@ -11,7 +11,7 @@ public class BookDao {
     public BookDao(){
         connection = Database.getInstance().getConnection();
     }
-    public void insert(Book book) throws SQLException {
+    public void insert(Book book) throws SQLException{
         Statement statement = null;
         try {
             statement = connection.createStatement();
@@ -131,7 +131,7 @@ public class BookDao {
         }
     }
 
-    public void updatePages(int pages, int id)throws SQLException{
+    public void updatePages(Integer pages, int id)throws SQLException{
         Statement statement = null;
         try {
             String sql = String.format(

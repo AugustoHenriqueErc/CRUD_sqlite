@@ -4,10 +4,10 @@ public class Book {
 
     private int id;
     private String releaseDate;
-    private int pages;
+    private Integer pages;
     private String title;
 
-    public Book (String title, String releaseDate, int pages) {
+    public Book (String title, String releaseDate, Integer pages) {
         this.title = title;
         try{
             if(DataValidator.validarData(releaseDate)) this.releaseDate = releaseDate;
@@ -35,7 +35,7 @@ public class Book {
         this.releaseDate = releaseDate;
     }
 
-    public void setPages(int pages) {
+    public void setPages(Integer pages) {
         this.pages = pages;
     }
 
@@ -47,7 +47,7 @@ public class Book {
         return releaseDate;
     }
 
-    public int getPages() {
+    public Integer getPages() {
         return pages;
     }
 

@@ -1,17 +1,14 @@
 package com.dti;
-public class CommandWords
-{
+public class CommandWords {
     private static final String[] validCommands = {
-        "CREATE", "UPDATE", "DELETE", "FETCH", "help"
+        "CREATE", "UPDATE", "DELETE", "FETCH", "HELP"
     };
 
-    public CommandWords()
-    {
+    public CommandWords() {
         // nothing to do at the moment...
     }
 
-    public boolean isCommand(String aString)
-    {
+    public boolean isCommand(String aString) {
         for(int i = 0; i < validCommands.length; i++) {
             if(validCommands[i].equalsIgnoreCase(aString))
                 return true;
@@ -20,15 +17,12 @@ public class CommandWords
         return false;
     }
 
-    public String getValitCommandWords()
-    {
+    public String getValitCommandWords() {
         StringBuilder commands = new StringBuilder();
         
-        for(String commandWord : validCommands )
-        {
+        for(String commandWord : validCommands ) {
             commands.append(commandWord).append(", ");
         }
-        
         commands.setLength(commands.length() - 2);
         commands.append(".");
         

@@ -9,16 +9,18 @@ public class View
     private Stack<Command> commandLog;
     private boolean finished;
     private Connection connection;
-    
+    private BookDao bookDao;
+
     public View() {
         parser = new Parser();
         commandLog = new Stack<Command>();
         connection = Database.getInstance().getConnection();
+        bookDao = new BookDao();
     }
 
-    private void setFinished()
-    {
-        finished = true;
+    private void setFinished(){
+        if(finished) finished = false;
+        else finished = true;
     }
     
     public void start() {
@@ -48,24 +50,67 @@ public class View
             return false;
         }
 
-        String commandWord = command.getCommandWord().toLowerCase();
-        if (commandWord.equals("help")) printHelp();
-        if(commandWord.equals("insert"))
+        String commandWord = command.getCommandWord().toUpperCase();
+        if (commandWord.equals("HELP")) printHelp();
+        if(commandWord.equals("INSERT")) insert(command.getSecondWord());
+        if(commandWord.equals("DELETE")) delete(command.getSecondWord());
+        if(commandWord.equals("UPDATE")) update(command.getSecondWord());
+        if(commandWord.equals("FETCH")) fetch(command.getSecondWord());
         return wantToQuit;
+    }
+
+    private void insert(String secondWord) {
+        String s[] = secondWord.split(",");
+        Book book = new Book(s[0], s[1], Integer.parseInt(s[3]));
+        try {
+            bookDao.insert(book);
+        }catch (SQLException e){
+            System.err.println("CANNOT CLOSE STATEMENT");
+        }
+    }
+
+    private void delete(String secondWord) {
+        try {
+            bookDao.delete(Integer.parseInt(secondWord));
+        }catch (SQLException e){
+            System.err.println("CANNOT CLOSE STATEMENT");
+        }
+    }
+
+    private void fetch(String secondWord) {
+        try {
+            if(secondWord.equals("all")) for(Book book : bookDao.getAll()) System.out.println(book);
+            else bookDao.getById(Integer.parseInt(secondWord));
+        }catch (SQLException e){
+            System.err.println("CANNOT CLOSE STATEMENT");
+        }
+    }
+    private void update(String secondWord) {
+        String s[] = secondWord.split(",");
+        String collumName = s[0];
+
+        try {
+            switch(collumName){
+                case "title" -> bookDao.updateTitle(s[1], Integer.parseInt(s[2]));
+                case "releaseDate" -> bookDao.updateReleaseDate(s[1], Integer.parseInt(s[2]));
+                case "pages" -> bookDao.updatePages(Integer.parseInt(s[1]), Integer.parseInt(s[2]));
+            }
+        }catch (SQLException e){
+            System.err.println("CANNOT CLOSE STATEMENT");
+        }
+        System.out.println();
+
     }
 
     private void printHelp() {
         System.out.println("""
-        COMANDOS DISPONIVEIS
-        
-        INSERT: inserir livros na tabela. Sintaxe:\n insert String title, String relaseDate, int pages.
-        UPDATE. atualizar valores na tabela. Sintaxe?
-        FETCH: buscar livros na tabela. Sintaxe: fetch all, ou fetch id
-        DELETE: deletar livros na tabela. Sintaxe: delete id
+        COMANDOS DISPONIVEIS\n\n
+        INSERT: inserir livros na tabela. Sintaxe:\n insert title, relaseDate, pages
+        UPDATE: atualizar valores na tabela. Sintaxe:\n update collum name, new data, id
+        FETCH: buscar livros na tabela. Sintaxe:\n fetch all, ou fetch id
+        DELETE: deletar livros na tabela. Sintaxe:\n delete id
         """);
-        System.out.println("Suas palavras de comando são:");
-        System.out.println(parser.getValidCommands());
-    }
+        }
 
     private void back(Command command) {
         if(command.hasSecondWord()) {
@@ -81,12 +126,9 @@ public class View
         }
     }
 
-    private boolean quit(Command command) {
-        if(command.hasSecondWord()) {
-            System.out.println("Sair o que?");
-            return false;
-        }
-        else return true;
+    private void quit(Command command) {
+        if(command.hasSecondWord()) System.out.println("Sair o que?");
+        setFinished();
     }
 
 }
