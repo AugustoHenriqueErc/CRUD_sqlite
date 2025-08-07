@@ -6,14 +6,12 @@ import java.util.Stack;
 public class View
 {
     private Parser parser;
-    private Stack<Command> commandLog;
     private boolean finished;
     private Connection connection;
     private BookDao bookDao;
 
     public View() {
         parser = new Parser();
-        commandLog = new Stack<Command>();
         connection = Database.getInstance().getConnection();
         bookDao = new BookDao();
     }
@@ -111,20 +109,6 @@ public class View
         DELETE: deletar livros na tabela. Sintaxe:\n delete id
         """);
         }
-
-    private void back(Command command) {
-        if(command.hasSecondWord()) {
-            System.out.println("Não sei o que você quer dizer...");
-            return;
-        }
-        else {
-            if(commandLog.empty()) System.out.println("Não há destino para retornar.");
-            else {
-                //player.setCurrentRoom(roomLog.pop());
-                //printLocationInfo();
-            }
-        }
-    }
 
     private void quit(Command command) {
         if(command.hasSecondWord()) System.out.println("Sair o que?");
